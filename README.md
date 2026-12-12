@@ -37,7 +37,17 @@ This project is designed to demonstrate the complete engineering lifecycle, not 
 
 Proposed stack (subject to discovery): React + TypeScript, Python + FastAPI, PostgreSQL, Docker and GitHub Actions. Do not add infrastructure before it serves an identified need.
 
-## Current starter
+
+## Roadmap
+
+1. Interview staff; document anonymized findings.
+2. Select one problem and define a measurable MVP.
+3. Sketch workflow and obtain feedback before implementation.
+4. Build a vertical slice with test coverage.
+5. Deploy a synthetic-data demo; collect approved feedback.
+6. Document trade-offs, limitations and measured results.
+
+## Old starter
 
 A Python-only project skeleton with a small, tested readiness check and CI. No gym-specific features have been implemented yet.
 
@@ -52,14 +62,19 @@ python -m pytest
 python -m ruff check .
 ```
 
-## Roadmap
 
-1. Interview staff; document anonymized findings.
-2. Select one problem and define a measurable MVP.
-3. Sketch workflow and obtain feedback before implementation.
-4. Build a vertical slice with test coverage.
-5. Deploy a synthetic-data demo; collect approved feedback.
-6. Document trade-offs, limitations and measured results.
+### Agile Development Workflow
+
+This project follows a Kanban-based development
+workflow to manage requirements, prioritize tasks,
+track implementation progress, and maintain
+software quality.
+
+![Kanban Development Workflow](docs/images/kanban-workflow.png)
+
+
+
+
 
 ## Ethics and limitations
 
