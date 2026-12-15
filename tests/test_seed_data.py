@@ -1,8 +1,9 @@
 from pathlib import Path
 
+from pydantic import TypeAdapter
+
 from gymops.models.member import Member
 from gymops.models.waiver import Waiver
-from pydantic import TypeAdapter
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "mocks" / "seed_data"
 
