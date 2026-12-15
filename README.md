@@ -4,9 +4,39 @@ A discovery-led software engineering project exploring ways to reduce operationa
 
 **Status:** Discovery / pre-MVP. This is an independent portfolio project, not an official product of any employer. Features below are hypotheses, not confirmed business requirements.
 
+
+
+## Project Direction
+
+Following initial stakeholder discovery, GymOperations has evolved into a middleware and business process automation project focused on interoperability between independent fitness management platforms.
+
+### Core Objectives
+
+- Automated waiver synchronization
+- Member identity reconciliation
+- Duplicate record detection
+- Transaction documentation automation
+- Exception handling and auditability
+
+The application will initially communicate with simulated Smartwaiver and Club Automation APIs using synthetic data. Authorized external integrations may be introduced in later development phases.
+
+### Project Documentation
+
+- [Stakeholder Discovery](docs/discovery.md)
+- [Software Requirements Specification](docs/requirements.md)
+- [System Architecture](docs/architecture.md)
+- [Problem Backlog](docs/problem-backlog.md)
+
+### Current Development Phase
+
+Phase 2 — Requirements Engineering and API Feasibility
+
+Development is guided by stakeholder requirements, incremental feature delivery, automated testing, and continuous integration.
+
+
 ## Motivation
 
-Fitness facility staff coordinate member requests, equipment issues, handoffs, schedules and other daily tasks. This project aims to identify one recurring problem through staff interviews and build a small, measurable solution.
+I work at a fitness facility that is technologically in the dark ages.  This project is designed for fitness facility staff to coordinate member requests, equipment issues, handoffs, schedules and other daily tasks. This project aims to identify one recurring problem through staff interviews and build a small, measurable solution.
 
 ## Discovery and scope
 
