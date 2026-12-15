@@ -22,10 +22,11 @@ class SynchronizationRecord(BaseModel):
 
     @model_validator(mode="after")
     def validate_synced_record(self) -> Self:
-        if self.status == SyncStatus.SYNCED:
-            if self.member_id is None or self.processed_at is None:
-                raise ValueError(
-                    "Synced records require a member ID and processing timestamp."
-                )
+        if self.status == SyncStatus.SYNCED and (
+                self.member_id is None or self.processed_at is None
+        ):
+            raise ValueError(
+                "Synced records require a member ID and processing timestamp."
+            )
 
         return self
