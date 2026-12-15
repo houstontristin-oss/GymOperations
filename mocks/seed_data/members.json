@@ -1,0 +1,51 @@
+
+[
+    {
+        "member_id": "M001",
+        "first_name": "Jordan",
+        "last_name": "Miller",
+        "email": "jordan@example.com",
+        "date_of_birth": "1998-04-12",
+        "waiver_signed": false
+    },
+    {
+        "member_id": "M002",
+        "first_name": "Alex",
+        "last_name": "Morgan",
+        "email": "alex@example.com",
+        "date_of_birth": "1995-08-21",
+        "waiver_signed": false
+    },
+    {
+        "member_id": "M003",
+        "first_name": "Alex",
+        "last_name": "Morgan",
+        "email": "alex@example.com",
+        "date_of_birth": "1995-08-21",
+        "waiver_signed": false
+    },
+    {
+        "member_id": "M004",
+        "first_name": "Taylor",
+        "last_name": "Reed",
+        "email": "taylor@example.com",
+        "date_of_birth": "2001-03-14",
+        "waiver_signed": false
+    },
+    {
+        "member_id": "M005",
+        "first_name": "Casey",
+        "last_name": "Brooks",
+        "email": "casey@example.com",
+        "date_of_birth": "1999-11-02",
+        "waiver_signed": true
+    },
+    {
+        "member_id": "M006",
+        "first_name": "Jamie",
+        "last_name": "Wilson",
+        "email": null,
+        "date_of_birth": null,
+        "waiver_signed": false
+    }
+]
