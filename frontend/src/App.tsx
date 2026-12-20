@@ -233,6 +233,7 @@ function App() {
     }
   }
 
+  const demoMode = data?.demoMode.enabled ?? false
   const reviews = data?.reviews ?? []
   const reviewDecisions = data?.reviewDecisions ?? []
   const members = data?.members ?? []
@@ -324,6 +325,16 @@ function App() {
             {loading ? 'Refreshing…' : 'Refresh data'}
           </button>
         </header>
+
+        {demoMode && (
+          <div className="demo-banner" role="status">
+            <strong>Public demonstration</strong>
+            <span>
+              Explore synthetic operational records.
+              Data modification is disabled.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div className="error-banner" role="alert">
@@ -516,7 +527,8 @@ function App() {
                           </button>
                           <button
                             className="button primary"
-                            disabled={busy !== null || loading || !!error}
+                            disabled={demoMode || busy !== null || loading || !!error}
+                            title={demoMode ? 'Read-only demonstration' : undefined}
                             onClick={() => void processWaiver(
                               waiver.waiver_id, 'synchronize',
                             )}
@@ -544,6 +556,7 @@ function App() {
             decisions={reviewDecisions}
             members={members}
             disabled={loading || busy !== null || !!error}
+            readOnly={demoMode}
             onResolve={(id, decision) =>
               void resolveManualReview(id, decision)
             }

@@ -11,6 +11,7 @@ interface ReviewQueueProps {
   decisions: ReviewAudit[]
   members: Member[]
   disabled: boolean
+  readOnly: boolean
   onResolve: (
     waiverId: string,
     decision: ReviewDecision,
@@ -212,6 +213,7 @@ export default function ReviewQueue({
   decisions,
   members,
   disabled,
+  readOnly,
   onResolve,
 }: ReviewQueueProps) {
   const [selectedId, setSelectedId] = useState('')
@@ -281,7 +283,7 @@ export default function ReviewQueue({
             key={selected.waiver.waiver_id}
             review={selected}
             signedIds={signedIds}
-            disabled={disabled}
+            disabled={disabled || readOnly}
             onResolve={onResolve}
           />
         ) : (

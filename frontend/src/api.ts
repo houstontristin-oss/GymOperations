@@ -74,6 +74,7 @@ export async function loadDashboard(signal: AbortSignal) {
     summary,
     reviews,
     reviewDecisions,
+    demoMode,
   ] = await Promise.all([
     request<Member[]>('/members', options),
     request<Waiver[]>('/waivers', options),
@@ -81,6 +82,7 @@ export async function loadDashboard(signal: AbortSignal) {
     request<Summary>('/synchronizations/summary', options),
     request<ReviewItem[]>('/reviews', options),
     request<ReviewAudit[]>('/reviews/decisions', options),
+    request<{ enabled: boolean }>('/demo-mode', options),
   ])
 
   return {
@@ -90,6 +92,7 @@ export async function loadDashboard(signal: AbortSignal) {
     summary,
     reviews,
     reviewDecisions,
+    demoMode,
   }
 }
 
