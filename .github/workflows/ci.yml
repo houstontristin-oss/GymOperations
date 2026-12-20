@@ -1,13 +1,89 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m ruff check .
-      - run: python -m pytest
+
+      - name: Install Python dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Lint backend
+        run: python -m ruff check src tests scripts
+
+      - name: Run backend tests
+        run: python -m pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [quality, frontend]
+
+    env:
+      COMPOSE_PROJECT_NAME: gymops-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start application
+        run: docker compose up --build --wait --wait-timeout 120
+
+      - name: Run application smoke tests
+        run: python3 scripts/smoke_test.py initial
+
+      - name: Recreate container
+        run: |
+          docker compose down
+          docker compose up --wait --wait-timeout 120
+
+      - name: Verify database persistence
+        run: python3 scripts/smoke_test.py persisted
+
+      - name: Collect container logs
+        if: always()
+        run: docker compose logs --tail=100
+
+      - name: Clean up test environment
+        if: always()
+        run: docker compose down -v
