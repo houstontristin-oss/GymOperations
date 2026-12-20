@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from gymops.models.member import Member
+from gymops.models.review import ReviewDecision
 from gymops.models.synchronization import (
     SynchronizationRecord,
     SyncStatus,
@@ -35,13 +36,25 @@ WHERE status = 'synced';
 CREATE UNIQUE INDEX IF NOT EXISTS unique_synced_member
 ON synchronizations (member_id)
 WHERE status = 'synced';
+
+CREATE TABLE IF NOT EXISTS manual_reviews (
+    sync_id TEXT PRIMARY KEY,
+    reason TEXT NOT NULL,
+    FOREIGN KEY (sync_id) REFERENCES synchronizations(sync_id)
+);
 """
+
+
+class ReviewConflict(ValueError):
+    pass
 
 
 def synchronize_waiver(
     waiver: Waiver,
     members: list[Member],
     database_path: Path = DEFAULT_DB_PATH,
+    *,
+    manual_review: ReviewDecision | None = None,
 ) -> SynchronizationRecord:
     database_path.parent.mkdir(
         parents=True,
@@ -49,6 +62,19 @@ def synchronize_waiver(
     )
 
     result = match_member(waiver, members)
+
+    if manual_review is not None:
+        if result.status != "review":
+            raise ReviewConflict("Waiver does not require manual review.")
+
+        if manual_review.member_id not in result.candidate_ids:
+            raise ReviewConflict("Selected member is not a valid candidate.")
+
+        if sum(
+            member.member_id == manual_review.member_id
+            for member in members
+        ) != 1:
+            raise ReviewConflict("Member identity is not unique.")
 
     with closing(sqlite3.connect(database_path)) as connection:
         connection.executescript(SCHEMA)
@@ -66,7 +92,11 @@ def synchronize_waiver(
                 (waiver.waiver_id,),
             ).fetchone()
 
-            member_id = result.member_id
+            member_id = (
+                manual_review.member_id
+                if manual_review is not None
+                else result.member_id
+            )
             error_message = None
 
             if previous:
@@ -74,7 +104,7 @@ def synchronize_waiver(
                 member_id = previous[0]
                 error_message = "Waiver already synchronized."
 
-            elif result.status == "review":
+            elif result.status == "review" and manual_review is None:
                 status = SyncStatus.REVIEW_REQUIRED
                 error_message = result.reason
 
@@ -136,5 +166,17 @@ def synchronize_waiver(
                     record.error_message,
                 ),
             )
+
+            if (
+                manual_review is not None
+                and record.status == SyncStatus.SYNCED
+            ):
+                connection.execute(
+                    """
+                    INSERT INTO manual_reviews (sync_id, reason)
+                    VALUES (?, ?)
+                    """,
+                    (record.sync_id, manual_review.reason),
+                )
 
         return record

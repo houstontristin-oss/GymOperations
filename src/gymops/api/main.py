@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from gymops.api.reconciliation import router
 from gymops.api.reporting import router as reporting_router
+from gymops.api.reviews import router as reviews_router
 from gymops.api.synchronization import (
     router as synchronization_router,
 )
@@ -16,6 +17,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
+app.include_router(reviews_router)
 app.include_router(vendor_router)
 app.include_router(synchronization_router)
 app.include_router(reporting_router)

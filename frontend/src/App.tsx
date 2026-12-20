@@ -1,21 +1,31 @@
 import { useEffect, useState } from 'react'
+import ReviewQueue from './ReviewQueue'
 import {
   loadDashboard,
   reconcileWaiver,
+  resolveReview,
   synchronizeWaiver,
 } from './api'
 import type {
   DashboardData,
+  ReviewAudit,
+  ReviewDecision,
   SyncRecord,
 } from './api'
 
-type View = 'Overview' | 'Members' | 'Waivers' | 'Audit Log'
+type View =
+  | 'Overview'
+  | 'Members'
+  | 'Waivers'
+  | 'Review Queue'
+  | 'Audit Log'
 type Action = 'reconcile' | 'synchronize'
 
 const views: View[] = [
   'Overview',
   'Members',
   'Waivers',
+  'Review Queue',
   'Audit Log',
 ]
 
@@ -31,6 +41,7 @@ const descriptions: Record<View, string> = {
   Overview: 'Monitor waiver compliance and synchronization activity.',
   Members: 'Inspect member records and effective waiver status.',
   Waivers: 'Reconcile incoming waivers and safely process updates.',
+  'Review Queue': 'Resolve ambiguous identities through verified manual review.',
   'Audit Log': 'Review the history of synchronization attempts.',
 }
 
@@ -47,7 +58,16 @@ function Status({ value }: { value: string }) {
   )
 }
 
-function AuditTable({ records }: { records: SyncRecord[] }) {
+function AuditTable({
+  records,
+  decisions,
+}: {
+  records: SyncRecord[]
+  decisions: ReviewAudit[]
+}) {
+  const manualReasons = new Map(
+    decisions.map((item) => [item.sync_id, item.reason]),
+  )
   if (!records.length) {
     return <div className="empty">No synchronization records found.</div>
   }
@@ -71,8 +91,12 @@ function AuditTable({ records }: { records: SyncRecord[] }) {
               <td>{record.member_id ?? '—'}</td>
               <td><Status value={record.status} /></td>
               <td>{formatDate(record.processed_at)}</td>
-              <td className="muted">
-                {record.error_message ?? 'Completed successfully'}
+              <td className="muted audit-details">
+                {record.error_message ?? (
+                  manualReasons.has(record.sync_id)
+                    ? `Manual review: ${manualReasons.get(record.sync_id)}`
+                    : 'Completed successfully'
+                )}
               </td>
             </tr>
           ))}
@@ -92,6 +116,9 @@ function App() {
   const [filter, setFilter] = useState('all')
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [noticeTone, setNoticeTone] = useState<
+    'success' | 'warning' | 'error'
+  >('success')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -135,6 +162,10 @@ function App() {
     try {
       if (action === 'reconcile') {
         const result = await reconcileWaiver(id)
+
+        setNoticeTone(
+          result.status === 'matched' ? 'success' : 'warning',
+        )
         const candidates = result.candidate_ids.join(', ') || 'None'
 
         setNotice(
@@ -144,6 +175,13 @@ function App() {
       } else {
         const result = await synchronizeWaiver(id)
 
+        setNoticeTone(
+          result.status === 'synced'
+            ? 'success'
+            : result.status === 'failed'
+              ? 'error' : 'warning',
+        )
+
         setNotice(
           `${id}: ${statusLabels[result.status]}. ` +
           (result.error_message ?? 'Synchronization successful.'),
@@ -152,6 +190,7 @@ function App() {
         reload()
       }
     } catch (cause) {
+      setNoticeTone('error')
       setNotice(
         cause instanceof Error
           ? cause.message
@@ -162,6 +201,40 @@ function App() {
     }
   }
 
+  async function resolveManualReview(
+    waiverId: string,
+    decision: ReviewDecision,
+  ) {
+    setBusy(waiverId)
+    setNotice(null)
+
+    try {
+      const result = await resolveReview(waiverId, decision)
+
+      setNoticeTone(
+        result.status === 'synced' ? 'success' : 'warning',
+      )
+
+      setNotice(
+        `${waiverId}: ${statusLabels[result.status]}. ` +
+        (result.error_message ?? 'Manual review completed.'),
+      )
+
+      reload()
+    } catch (cause) {
+      setNoticeTone('error')
+      setNotice(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to resolve review.',
+      )
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const reviews = data?.reviews ?? []
+  const reviewDecisions = data?.reviewDecisions ?? []
   const members = data?.members ?? []
   const waivers = data?.waivers ?? []
   const history = data?.history ?? []
@@ -259,7 +332,7 @@ function App() {
         )}
 
         {notice && (
-          <div className="notice" role="status">
+          <div className={`notice ${noticeTone}`} role="status">
             <span>{notice}</span>
             <button onClick={() => setNotice(null)}>
               Dismiss
@@ -278,7 +351,7 @@ function App() {
                 ['Total members', members.length],
                 ['Waivers received', waivers.length],
                 ['Synchronized', summary?.synced ?? 0],
-                ['Review attempts', summary?.review_required ?? 0],
+                ['Open reviews', reviews.length],
               ].map(([label, value]) => (
                 <section className="metric" key={label}>
                   <span>{label}</span>
@@ -338,7 +411,10 @@ function App() {
                   View audit log
                 </button>
               </div>
-              <AuditTable records={history.slice(0, 5)} />
+              <AuditTable
+                records={history.slice(0, 5)}
+                decisions={reviewDecisions}
+              />
             </section>
           </>
         )}
@@ -462,6 +538,18 @@ function App() {
           </section>
         )}
 
+        {data && view === 'Review Queue' && (
+          <ReviewQueue
+            reviews={reviews}
+            decisions={reviewDecisions}
+            members={members}
+            disabled={loading || busy !== null || !!error}
+            onResolve={(id, decision) =>
+              void resolveManualReview(id, decision)
+            }
+          />
+        )}
+
         {data && view === 'Audit Log' && (
           <section className="panel table-panel">
             <div className="toolbar">
@@ -483,7 +571,10 @@ function App() {
               </select>
             </div>
 
-            <AuditTable records={filteredHistory} />
+            <AuditTable
+              records={filteredHistory}
+              decisions={reviewDecisions}
+            />
           </section>
         )}
 

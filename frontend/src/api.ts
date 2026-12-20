@@ -67,15 +67,30 @@ async function request<T>(
 export async function loadDashboard(signal: AbortSignal) {
   const options = { signal }
 
-  const [members, waivers, history, summary] =
-    await Promise.all([
-      request<Member[]>('/members', options),
-      request<Waiver[]>('/waivers', options),
-      request<SyncRecord[]>('/synchronizations', options),
-      request<Summary>('/synchronizations/summary', options),
-    ])
+  const [
+    members,
+    waivers,
+    history,
+    summary,
+    reviews,
+    reviewDecisions,
+  ] = await Promise.all([
+    request<Member[]>('/members', options),
+    request<Waiver[]>('/waivers', options),
+    request<SyncRecord[]>('/synchronizations', options),
+    request<Summary>('/synchronizations/summary', options),
+    request<ReviewItem[]>('/reviews', options),
+    request<ReviewAudit[]>('/reviews/decisions', options),
+  ])
 
-  return { members, waivers, history, summary }
+  return {
+    members,
+    waivers,
+    history,
+    summary,
+    reviews,
+    reviewDecisions,
+  }
 }
 
 export function reconcileWaiver(id: string) {
@@ -94,3 +109,54 @@ export function synchronizeWaiver(id: string) {
 export type DashboardData = Awaited<
   ReturnType<typeof loadDashboard>
 >
+
+export interface ReviewMember extends Member {
+  email: string | null
+  date_of_birth: string | null
+}
+
+export interface ReviewWaiver {
+  waiver_id: string
+  member_id: string | null
+  first_name: string
+  last_name: string
+  email: string | null
+  date_of_birth: string | null
+  signed_at: string
+}
+
+export interface ReviewItem {
+  waiver: ReviewWaiver
+  candidates: ReviewMember[]
+  reason: string
+}
+
+export interface ReviewDecision {
+  member_id: string
+  identity_verified: true
+  reason: string
+}
+
+export interface ReviewAudit {
+  sync_id: string
+  waiver_id: string
+  member_id: string
+  reason: string
+  processed_at: string
+}
+
+export function resolveReview(
+  waiverId: string,
+  decision: ReviewDecision,
+) {
+  return request<SyncRecord>(
+    `/reviews/${encodeURIComponent(waiverId)}/resolve`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(decision),
+    },
+  )
+}
