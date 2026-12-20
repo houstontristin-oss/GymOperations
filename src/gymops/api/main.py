@@ -1,10 +1,14 @@
 from fastapi import FastAPI
 
+from gymops.api.reconciliation import router
+
 app = FastAPI(
     title="GymOperations API",
     description="Gym management systems integration and workflow automation",
     version="0.1.0",
 )
+
+app.include_router(router)
 
 
 @app.get("/health", tags=["System"])
