@@ -1,0 +1,15 @@
+services:
+  gymops:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8080:8000"
+    environment:
+      GYMOPS_SYNC_DB_PATH: /app/data/synchronizations.sqlite3
+    volumes:
+      - gymops-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  gymops-data:
