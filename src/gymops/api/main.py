@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
 from gymops.api.reconciliation import router
+from gymops.api.synchronization import (
+    router as synchronization_router,
+)
 from gymops.api.vendor_reconciliation import (
     router as vendor_router,
 )
@@ -13,6 +16,7 @@ app = FastAPI(
 
 app.include_router(router)
 app.include_router(vendor_router)
+app.include_router(synchronization_router)
 
 
 @app.get("/health", tags=["System"])
