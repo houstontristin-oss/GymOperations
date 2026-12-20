@@ -15,7 +15,7 @@ from gymops.services.demo import demo_mode_enabled
 app = FastAPI(
     title="GymOperations API",
     description="Gym management systems integration and workflow automation",
-    version="0.1.0",
+    version = "1.0.0",
 )
 
 
