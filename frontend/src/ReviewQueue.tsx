@@ -200,8 +200,8 @@ function ReviewForm({
           disabled={!canSubmit}
         >
           {disabled
-            ? 'Please wait…'
-            : 'Resolve and synchronize'}
+              ? 'Resolution unavailable'
+              : 'Resolve and synchronize'}
         </button>
       </form>
     </section>
