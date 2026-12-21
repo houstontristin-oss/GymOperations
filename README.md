@@ -1,6 +1,6 @@
 # GymOperations
 
-A full-stack workflow automation and interoperability
+A full-stack workflow automation and integration
 prototype for fitness facility operations.
 
 [![CI](https://github.com/houstontristin-oss/GymOperations/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/houstontristin-oss/GymOperations/actions/workflows/ci.yml)
