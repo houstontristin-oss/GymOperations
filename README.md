@@ -49,64 +49,63 @@ vendor integrations and entirely synthetic data.
 
 ## Application
 
-### Manual Review
+The interface is organized around the daily responsibilities of fitness facility staff, prioritizing outstanding work, identity verification, and operational visibility.
 
-When the matching engine cannot confidently determine a
-member's identity, the waiver is routed to a manual review
-queue rather than automatically synchronized.
+### Front Desk
 
-![Manual review queue](docs/images/screenshots/review-queue.png)
+Provides an overview of outstanding reviews, waiver compliance, synchronization outcomes, and recent activity.
 
-### Audit Reporting
+### Waiver Register
 
-Synchronization attempts are recorded with their outcomes,
-processing timestamps, and associated member identifiers.
-Successful manual resolutions also retain the submitted
-verification explanation.
+A searchable document register for inspecting submitted waivers, evaluating identity matches, and initiating synchronization.
 
-![Synchronization audit log](docs/images/screenshots/audit-log.png)
+![Waiver register](docs/images/screenshots/waiver-register.png)
 
-## Technology Stack
+### Identity Review
 
-| Layer | Technology |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Python, FastAPI |
-| Data validation | Pydantic |
-| Database | SQLite |
-| Vendor integration | Simulated adapters |
-| Containerization | Docker, Docker Compose |
-| Testing | Pytest, Ruff, Oxlint |
-| CI | GitHub Actions |
-| Deployment | Render |
+Ambiguous matches require manual review. Employees can compare submitted waiver information against candidate membership records, identify conflicting or missing evidence, and document their verification before synchronization.
 
+![Identity review](docs/images/screenshots/review-queue.png)
+
+### Membership Directory
+
+Displays searchable membership records and their associated waiver status.
+
+![Membership directory](docs/images/screenshots/members.png)
+
+### Activity Journal
+
+Maintains a chronological record of synchronization attempts, including successful operations, duplicates, exceptions, timestamps, and manual verification explanations.
+
+![Activity journal](docs/images/screenshots/audit-log.png)
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[React and TypeScript Dashboard]
+    A[React and TypeScript Frontend]
     B[FastAPI REST API]
-    C[Identity Matching Engine]
+    C[Identity Matching Service]
     D[Synchronization Service]
     E[Manual Review Service]
     F[Reporting Service]
     G[(SQLite)]
-    H[Simulated Club Automation Adapter]
-    I[Simulated Smartwaiver Adapter]
+    H[Mock Club Automation Adapter]
+    I[Mock Smartwaiver Adapter]
     J[Synthetic JSON Datasets]
 
-    A --> B
+    A <-->|HTTP / JSON| B
+    B --> H
+    B --> I
     B --> C
     B --> D
     B --> E
     B --> F
     D --> C
     E --> D
-    C --> H
-    C --> I
     H --> J
     I --> J
     D --> G
+    E --> G
     F --> G
 ```
 
